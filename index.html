@@ -407,9 +407,23 @@ function buildFlagpole() {
   flagMesh=new THREE.Mesh(flagGeo, new THREE.MeshLambertMaterial({color:0xda251d,side:THREE.DoubleSide}));
   flagMesh.position.set(2.25,17,0); g.add(flagMesh);
 
-  // Star
-  const star=new THREE.Mesh(new THREE.CircleGeometry(.4,5), new THREE.MeshLambertMaterial({color:0xffdd00,side:THREE.DoubleSide}));
-  star.position.set(2.25,17,.01); g.add(star);
+  // Proper 5-pointed star using Shape
+  const starShape = new THREE.Shape();
+  const outerR = 0.42, innerR = 0.17, pts5 = 5;
+  for (let i = 0; i < pts5 * 2; i++) {
+    const angle = (i * Math.PI) / pts5 - Math.PI / 2;
+    const r = i % 2 === 0 ? outerR : innerR;
+    const sx = Math.cos(angle) * r, sy = Math.sin(angle) * r;
+    i === 0 ? starShape.moveTo(sx, sy) : starShape.lineTo(sx, sy);
+  }
+  starShape.closePath();
+  const starGeo = new THREE.ShapeGeometry(starShape, 2);
+  const starMat = new THREE.MeshLambertMaterial({color:0xffdd00, side:THREE.DoubleSide});
+  const star = new THREE.Mesh(starGeo, starMat);
+  star.position.set(2.25, 17, 0.04); g.add(star);
+  // Back face
+  const starBack = new THREE.Mesh(starGeo, starMat);
+  starBack.position.set(2.25, 17, -0.04); starBack.rotation.y = Math.PI; g.add(starBack);
 
   scene.add(g);
 }
