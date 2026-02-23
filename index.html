@@ -222,6 +222,7 @@ function buildScene() {
   buildStudents();
   buildBirds();
   buildSculptures();
+  buildSign();
 }
 
 // SKY
@@ -628,6 +629,201 @@ function buildSculptures() {
     const m=new THREE.Mesh(new THREE.BoxGeometry(.58,isBlack?.48:.28,isBlack?.58:.85), isBlack?kM:wM2);
     m.position.set(-4.2+i*.6,isBlack?.42:.26,-2); m.castShadow=true; m.receiveShadow=true; scene.add(m);
   }
+}
+
+// ─── GRANITE STONE SIGN + GARDEN ───────────────────────────
+function buildSign() {
+  // Outside the campus fence (fence front wall at z=40), aligned with security building (x=12)
+  const g = new THREE.Group();
+  g.position.set(12, 0, 46);
+  scene.add(g);
+
+  // ── Garden lawn base ────────────────────────────────────
+  const lawnMat = new THREE.MeshLambertMaterial({ color: 0x3a7a2a });
+  const lawn = new THREE.Mesh(new THREE.PlaneGeometry(22, 10), lawnMat);
+  lawn.rotation.x = -Math.PI / 2; lawn.position.set(0, 0.01, 0);
+  lawn.receiveShadow = true; g.add(lawn);
+
+  // Trimmed lawn strip directly in front of stone
+  const trimMat = new THREE.MeshLambertMaterial({ color: 0x4a9a38 });
+  const trim = new THREE.Mesh(new THREE.PlaneGeometry(14, 4), trimMat);
+  trim.rotation.x = -Math.PI / 2; trim.position.set(0, 0.015, 2.5);
+  trim.receiveShadow = true; g.add(trim);
+
+  // ── Stone base platform ──────────────────────────────────
+  // Natural stone base — slightly rough granite grey
+  const baseStoneMat = new THREE.MeshLambertMaterial({ color: 0xb8b0a8 });
+  const base1 = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.22, 1.6), baseStoneMat);
+  base1.position.set(0, 0.11, 0); base1.castShadow = true; base1.receiveShadow = true; g.add(base1);
+  const base2 = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.18, 1.4), baseStoneMat);
+  base2.position.set(0, 0.29, 0); base2.castShadow = true; g.add(base2);
+
+  // ── Main granite slab ────────────────────────────────────
+  // White granite: base geometry with slight taper for natural stone look
+  const graniteCanvas = document.createElement('canvas');
+  graniteCanvas.width = 1024; graniteCanvas.height = 512;
+  const gc = graniteCanvas.getContext('2d');
+
+  // White granite base
+  gc.fillStyle = '#f0ede8';
+  gc.fillRect(0, 0, 1024, 512);
+
+  // Natural granite grain/speckle texture
+  for (let i = 0; i < 6000; i++) {
+    const gx = Math.random() * 1024, gy = Math.random() * 512;
+    const gs = Math.random() * 2.5;
+    const gb = Math.floor(180 + Math.random() * 60);
+    const ga = 0.06 + Math.random() * 0.1;
+    gc.fillStyle = `rgba(${gb},${gb-10},${gb-15},${ga})`;
+    gc.beginPath(); gc.ellipse(gx, gy, gs, gs * 0.6, Math.random() * Math.PI, 0, Math.PI * 2);
+    gc.fill();
+  }
+  // Subtle veining
+  for (let v = 0; v < 8; v++) {
+    gc.strokeStyle = `rgba(160,155,148,${0.04 + Math.random() * 0.06})`;
+    gc.lineWidth = 0.5 + Math.random() * 1.5;
+    gc.beginPath();
+    const sx = Math.random() * 1024, sy = Math.random() * 512;
+    gc.moveTo(sx, sy);
+    for (let p = 0; p < 4; p++) {
+      gc.bezierCurveTo(
+        sx + (Math.random()-0.5)*300, sy + (Math.random()-0.5)*200,
+        sx + (Math.random()-0.5)*300, sy + (Math.random()-0.5)*200,
+        sx + (Math.random()-0.5)*400, sy + (Math.random()-0.5)*250
+      );
+    }
+    gc.stroke();
+  }
+
+  // ── Engraved text onto granite canvas ───────────────────
+  // Smooth carved recess effect: shadow layer first, then dark text
+  const textAreaY = 100;
+  gc.textAlign = 'center';
+
+  // Vietnamese name — bold uppercase, engraved dark charcoal
+  gc.font = 'bold 68px "Georgia", serif';
+  // Carve shadow (lighter offset gives depth illusion)
+  gc.fillStyle = 'rgba(255,252,248,0.9)';
+  gc.fillText('HỌC VIỆN ÂM NHẠC', 512, textAreaY + 2);
+  gc.fillText('THÀNH PHỐ HỒ CHÍ MINH', 512, textAreaY + 82);
+  // Main engraved text — deep charcoal
+  gc.fillStyle = '#1a1a18';
+  gc.fillText('HỌC VIỆN ÂM NHẠC', 512, textAreaY - 1);
+  gc.fillText('THÀNH PHỐ HỒ CHÍ MINH', 512, textAreaY + 79);
+
+  // Thin engraved divider line
+  gc.strokeStyle = '#2a2a26';
+  gc.lineWidth = 1.5;
+  gc.beginPath(); gc.moveTo(180, textAreaY + 110); gc.lineTo(844, textAreaY + 110); gc.stroke();
+  // Highlight on divider
+  gc.strokeStyle = 'rgba(255,252,248,0.6)';
+  gc.lineWidth = 0.8;
+  gc.beginPath(); gc.moveTo(180, textAreaY + 112); gc.lineTo(844, textAreaY + 112); gc.stroke();
+
+  // English name — smaller, lighter weight
+  gc.font = '500 38px "Georgia", serif';
+  gc.fillStyle = 'rgba(255,252,248,0.85)';
+  gc.fillText('HO CHI MINH CONSERVATORY OF MUSIC', 512, textAreaY + 157);
+  gc.fillStyle = '#2c2c28';
+  gc.fillText('HO CHI MINH CONSERVATORY OF MUSIC', 512, textAreaY + 155);
+
+  // EST year — small, elegant
+  gc.font = '300 24px "Georgia", serif';
+  gc.letterSpacing = '0.3em';
+  gc.fillStyle = 'rgba(255,252,248,0.7)';
+  gc.fillText('EST. 1956', 512, textAreaY + 202);
+  gc.fillStyle = '#3a3a36';
+  gc.fillText('EST. 1956', 512, textAreaY + 200);
+
+  const graniteTex = new THREE.CanvasTexture(graniteCanvas);
+
+  // Slab body — slightly wider than tall, realistic proportions
+  const slabMat = new THREE.MeshLambertMaterial({ map: graniteTex, color: 0xfaf8f4 });
+  const slab = new THREE.Mesh(new THREE.BoxGeometry(8.4, 2.8, 0.55), slabMat);
+  slab.position.set(0, 1.82, 0); slab.castShadow = true; slab.receiveShadow = true; g.add(slab);
+
+  // Slab sides — plain granite grey for depth
+  const slabSideMat = new THREE.MeshLambertMaterial({ color: 0xd8d4ce });
+  // Top edge (slightly angled for chiseled look)
+  const topEdge = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.08, 0.6), slabSideMat);
+  topEdge.position.set(0, 3.22, 0); g.add(topEdge);
+  // Bottom edge
+  const botEdge = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.08, 0.6), slabSideMat);
+  botEdge.position.set(0, 0.43, 0); g.add(botEdge);
+
+  // Subtle shadow/depth edge on the front face top
+  const edgeMat = new THREE.MeshLambertMaterial({ color: 0xc8c4be });
+  const topBevel = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.06, 0.04), edgeMat);
+  topBevel.position.set(0, 3.24, 0.27); g.add(topBevel);
+
+  // ── Stone support legs / footer ──────────────────────────
+  const footMat = new THREE.MeshLambertMaterial({ color: 0xa8a49c });
+  for (const fx of [-3.2, 0, 3.2]) {
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.5, 0.8), footMat);
+    foot.position.set(fx, 0.57, 0); foot.castShadow = true; g.add(foot);
+  }
+
+  // ── Flower beds on both sides ────────────────────────────
+  function flowerBed(cx, cz, w, d, colors) {
+    // Soil bed
+    const soilMat = new THREE.MeshLambertMaterial({ color: 0x5a3d20 });
+    const soil = new THREE.Mesh(new THREE.BoxGeometry(w, 0.12, d), soilMat);
+    soil.position.set(cx, 0.06, cz); soil.receiveShadow = true; g.add(soil);
+    // Green foliage base
+    const foliageMat = new THREE.MeshLambertMaterial({ color: 0x2d6e25 });
+    const foliage = new THREE.Mesh(new THREE.BoxGeometry(w, 0.15, d), foliageMat);
+    foliage.position.set(cx, 0.2, cz); g.add(foliage);
+    // Individual flowers
+    const count = Math.floor(w * d * 3.5);
+    for (let i = 0; i < count; i++) {
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const fx2 = cx + (Math.random() - 0.5) * (w - 0.3);
+      const fz2 = cz + (Math.random() - 0.5) * (d - 0.2);
+      // Stem
+      const stemMat = new THREE.MeshLambertMaterial({ color: 0x2a5a18 });
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.35, 4), stemMat);
+      stem.position.set(fx2, 0.37, fz2); g.add(stem);
+      // Bloom
+      const bloomMat = new THREE.MeshLambertMaterial({ color, emissive: color, emissiveIntensity: 0.08 });
+      const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.1 + Math.random() * 0.06, 6, 5), bloomMat);
+      bloom.position.set(fx2, 0.58 + Math.random() * 0.1, fz2); bloom.castShadow = true; g.add(bloom);
+      // Petals ring (flat disc)
+      const petalMat = new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide });
+      const petal = new THREE.Mesh(new THREE.CircleGeometry(0.13 + Math.random() * 0.05, 6), petalMat);
+      petal.rotation.x = -Math.PI / 2 + (Math.random() - 0.5) * 0.4;
+      petal.position.set(fx2, 0.56 + Math.random() * 0.08, fz2); g.add(petal);
+    }
+  }
+
+  // Left flower bed — red & yellow
+  flowerBed(-6.5, 0, 5.5, 1.8, [0xdd2020, 0xee8800, 0xff4444, 0xffcc00]);
+  // Right flower bed — purple & red
+  flowerBed(6.5, 0, 5.5, 1.8, [0x8822cc, 0xaa33ee, 0xdd2255, 0xff66aa]);
+  // Front strip — mixed colorful
+  flowerBed(0, 3.2, 12, 1.0, [0xdd2020, 0xffcc00, 0x8822cc, 0xff6644, 0x44aaff]);
+
+  // ── Ornamental shrubs flanking the stone ─────────────────
+  const shrubMat = new THREE.MeshLambertMaterial({ color: 0x256a1e });
+  for (const sx of [-4.6, 4.6]) {
+    // Trimmed box hedge shape
+    const shrub = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.75, 0.75), shrubMat);
+    shrub.position.set(sx, 0.38, 0); shrub.castShadow = true; g.add(shrub);
+    const shrubTop = new THREE.Mesh(new THREE.SphereGeometry(0.52, 8, 6), shrubMat);
+    shrubTop.position.set(sx, 0.82, 0); shrubTop.castShadow = true; g.add(shrubTop);
+  }
+
+  // ── Small path stones leading to sign ────────────────────
+  const pathStoneMat = new THREE.MeshLambertMaterial({ color: 0xc8c0b0 });
+  for (let pi = 0; pi < 5; pi++) {
+    const stone = new THREE.Mesh(new THREE.BoxGeometry(0.7 + Math.random()*0.3, 0.06, 0.5 + Math.random()*0.2), pathStoneMat);
+    stone.position.set((Math.random()-0.5)*0.6, 0.03, 4.5 + pi * 0.9);
+    stone.rotation.y = (Math.random()-0.5)*0.3;
+    stone.receiveShadow = true; g.add(stone);
+  }
+
+  // ── Natural daylight spot on the sign ────────────────────
+  const signLight = new THREE.PointLight(0xfff8f0, 0.6, 14);
+  signLight.position.set(0, 6, 4); g.add(signLight);
 }
 
 // ─── LIGHTING ──────────────────────────────────────────────
